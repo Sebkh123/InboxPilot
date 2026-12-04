@@ -141,3 +141,41 @@ prompt too.
 - 04 Too Good To Go and 08 NHG say apply only via their platform, but the
   link isn't in the text → `apply_url` `null`. Same for EIFO ("via
   ansøgningslinket").
+
+# Retrieval eval (`run_retrieval_eval.py`)
+
+Cases: `evals/private/retrieval_cases.json` (git-ignored: the labels name
+files in the private `knowledge/` folder). 31 real requirement lines (15 Danish
+from 02 and 05, 16 English) plus 5 gap lines with no evidence. Labelling rules
+are at the top of that file. Same ground rule as above: labels change only when
+`knowledge/` changes or a labelling rule is decided.
+
+## Results log
+
+**2026-12-04, bge-small-en-v1.5, 79 chunks.** MRR = mean of 1/rank of the
+first relevant chunk.
+
+| Mode | Danish MRR | Danish hit@3 | English MRR | English hit@3 |
+|---|---|---|---|---|
+| direct (Danish embedded as-is) | 0.703 | 11/15 | 0.812 | 15/16 |
+| translated (Haiku, per posting) | 0.762 | 13/15 | 0.812 | 15/16 |
+
+- Translation closes about half the gap. English is unchanged, as it should
+  be (English postings are not translated). Re-run with fresh translations
+  (`--fresh`): Danish MRR 0.761, so the result holds across runs.
+- Small n: most of the gain is one case ("Kommunikerer klart…" 7 → 1). One
+  case got worse ("Kan videreudvikle…" 8 → 17, see open question 1).
+- Gap lines score 0.66–0.71, inside the range of scored lines (median 0.69).
+  **A similarity threshold cannot tell "no evidence" apart.** Deciding whether
+  evidence is sufficient needs a different step (e.g. an LLM check).
+- "Python (FastAPI or Django)" ranks 6th in English: the chunk that literally
+  says "Python/FastAPI" loses to one describing a legacy "Python 2.7 + Flask"
+  app on overall similarity. Exact-term matching (hybrid search) is the v2
+  candidate.
+
+## Open questions
+
+1. Lines with two asks ("Kan videreudvikle løsninger andre har bygget **og**
+   stille krav til eksterne leverandører"): should a chunk that answers either
+   half count as relevant? Currently only the first half is labelled. After
+   translation, a product-owner experience chunk ranks 1st for the second half.

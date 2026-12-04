@@ -40,8 +40,8 @@ OWNERSHIP_LINE = re.compile(r"^ownership:\s*(\S+)\s*$", re.IGNORECASE)
 
 @dataclass
 class Chunk:
-    source: str     # path relative to knowledge/, e.g. "projects/trustchain.md"
-    section: str    # heading path, e.g. "trustchain > Evidence > Argo CD"
+    source: str     # path relative to knowledge/, e.g. "projects/example.md"
+    section: str    # heading path, e.g. "Example project > Evidence > CI/CD"
     ownership: str
     content: str
 
@@ -153,28 +153,20 @@ def split_long(chunk: Chunk, count_tokens, max_tokens: int) -> list[Chunk]:
     return result
 
 
-def database_url() -> str:
-    if url := os.environ.get("DATABASE_URL"):
-        return url
-    password = os.environ.get("POSTGRES_PASSWORD")
-    if not password:
-        sys.exit("Set POSTGRES_PASSWORD (or DATABASE_URL) in .env")
-    port = os.environ.get("POSTGRES_PORT", "5433")  # same default as docker-compose.yml
-    return f"postgresql://inboxpilot:{password}@127.0.0.1:{port}/inboxpilot"
+def load_chunks(model: TextEmbedding) -> tuple[list[Chunk], int]:
+    """All chunks from knowledge/, each sized to fit the model's input limit.
 
-
-def main() -> None:
-    load_dotenv()
-
+    Returns (chunks, the model's limit in tokens).
+    """
     files = sorted(p for p in KNOWLEDGE_DIR.rglob("*.md") if p.name not in SKIP_FILES)
     if not files:
         sys.exit(f"No markdown files found in {KNOWLEDGE_DIR}")
-    model = TextEmbedding(EMBED_MODEL)
+
     # The model's tokenizer truncates at the model's real input limit; read the
     # limit from it rather than assuming one (it differs per model: 128-8192).
     model_tokenizer = model.model.tokenizer
     if not model_tokenizer.truncation:
-        sys.exit(f"{EMBED_MODEL}: tokenizer has no truncation limit; cannot size chunks")
+        sys.exit("The model's tokenizer has no truncation limit; cannot size chunks")
     max_tokens = model_tokenizer.truncation["max_length"]
     # A copy with truncation off, so lengths are reported honestly.
     counter = Tokenizer.from_str(model_tokenizer.to_str())
@@ -189,6 +181,25 @@ def main() -> None:
         for chunk in split_file(path)
         for part in split_long(chunk, count_tokens, max_tokens)
     ]
+    return chunks, max_tokens
+
+
+def database_url() -> str:
+    if url := os.environ.get("DATABASE_URL"):
+        return url
+    password = os.environ.get("POSTGRES_PASSWORD")
+    if not password:
+        sys.exit("Set POSTGRES_PASSWORD (or DATABASE_URL) in .env")
+    port = os.environ.get("POSTGRES_PORT", "5433")  # same default as docker-compose.yml
+    return f"postgresql://inboxpilot:{password}@127.0.0.1:{port}/inboxpilot"
+
+
+def main() -> None:
+    load_dotenv()
+
+    model = TextEmbedding(EMBED_MODEL)
+    chunks, max_tokens = load_chunks(model)
+    files = {c.source for c in chunks}
     print(f"model {EMBED_MODEL}: input limit {max_tokens} tokens")
     embeddings = list(model.embed([embed_text(c) for c in chunks]))
 

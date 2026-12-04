@@ -7,3 +7,4 @@ __pycache__/
 .env
 evals/out/
 knowledge/
+evals/private/
