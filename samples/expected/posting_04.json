@@ -1,0 +1,45 @@
+{
+  "title": "Data Platform Engineer",
+  "company": "Too Good To Go",
+  "language": "en",
+  "seniority": null,
+  "locations": [
+    "Copenhagen"
+  ],
+  "work_mode": "hybrid",
+  "remote_restrictions": null,
+  "employment_type": null,
+  "contract_duration": null,
+  "compensation": null,
+  "min_years_experience": null,
+  "responsibilities": [
+    "Design and maintain reusable data processing solutions and data services for other teams",
+    "Bring new data sources into the central warehouse with analytics engineers",
+    "Own shared infrastructure: Metaflow, Glue, AppFlow, Airflow, Lambda, Redshift, OpenSearch, RDS, S3",
+    "Build self-service tooling so teams can operate their own pipelines",
+    "Translate use cases from ML, Finance, Marketing and Analytics into technical requirements",
+    "Automate observability metrics and data integrity tests"
+  ],
+  "requirements": [
+    "Python and SQL",
+    "Data warehouse internals (AWS Redshift) and working efficiently on S3",
+    "Data engineering fundamentals: scalability, reliability, fault tolerance",
+    "Production pipelines (Airflow, AppFlow, Metaflow, dbt, dlt)",
+    "Distributed systems in production (Spark on EMR, Glue)",
+    "DataOps, GitOps, Terraform, CI/CD (GitHub Actions, Docker) and observability tools",
+    "MLOps, cloud-native infrastructure and container orchestration"
+  ],
+  "nice_to_have": [
+    "Streaming (Kinesis, Firehose, Flink)",
+    "Kubernetes and Helm"
+  ],
+  "benefits": [
+    "No mandatory overtime or standard on-call duty"
+  ],
+  "visa_sponsorship": null,
+  "apply_url": null,
+  "apply_email": null,
+  "deadline": null,
+  "start_date": null,
+  "contact": null
+}

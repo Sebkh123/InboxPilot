@@ -1,0 +1,51 @@
+{
+  "title": "Data Platform Engineer",
+  "company": "Lundbeck",
+  "language": "en",
+  "seniority": null,
+  "locations": [
+    "Valby, Copenhagen, Denmark"
+  ],
+  "work_mode": null,
+  "remote_restrictions": null,
+  "employment_type": null,
+  "contract_duration": null,
+  "compensation": {
+    "min_amount": 687000,
+    "max_amount": 944900,
+    "currency": "DKK",
+    "period": "year",
+    "extras": []
+  },
+  "min_years_experience": null,
+  "responsibilities": [
+    "Engineer and improve SAC, SAC Planning and Datasphere capabilities, and help enable BDC",
+    "Strengthen automation, CI/CD, deployment practices and reusable engineering standards",
+    "Support technical configuration, access controls, security, testing, releases and platform lifecycle management",
+    "Collaborate across SAP, Snowflake and Microsoft platforms on integration patterns",
+    "Work with the AMS partner on complex technical issues, root cause analysis and operational handover",
+    "Explore emerging platform capabilities"
+  ],
+  "requirements": [],
+  "nice_to_have": [
+    "SAP technology, ideally SAC, Datasphere, SAP BTP or related cloud services",
+    "Platform configuration, administration, integration or technical operations",
+    "Automation, APIs, Git, CI/CD, Python, SQL, Terraform or similar",
+    "Structured approach to security, documentation, troubleshooting and technical quality",
+    "Works effectively with architects, engineers and external service partners"
+  ],
+  "benefits": [
+    "Development opportunities",
+    "Well-being initiatives"
+  ],
+  "visa_sponsorship": null,
+  "apply_url": null,
+  "apply_email": null,
+  "deadline": "2026-12-14",
+  "start_date": null,
+  "contact": {
+    "name": "Andreas Madsen",
+    "email": "ARSM@lundbeck.com",
+    "phone": null
+  }
+}
