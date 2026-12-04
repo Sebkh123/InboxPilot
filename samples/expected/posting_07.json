@@ -1,0 +1,41 @@
+{
+  "title": "Full-stack Developer",
+  "company": "WALLHACK",
+  "language": "en",
+  "seniority": null,
+  "locations": [],
+  "work_mode": null,
+  "remote_restrictions": null,
+  "employment_type": "part_time",
+  "contract_duration": null,
+  "compensation": null,
+  "min_years_experience": null,
+  "responsibilities": [
+    "Build Terminal features end to end: key remapping, LED effects, online firmware updating",
+    "Maintain repo, CI/CD, hosting, backend services and the offline desktop build incl. macOS/Windows app signing",
+    "Design new screens, flows and interactions consistent with the WALLHACK brand",
+    "Coordinate with firmware engineers on SDKs, HID protocols and release timing",
+    "Integrate, sandbox-test with QC and ship new firmware",
+    "Add new products and variants: device detection, layout UI, firmware update pipeline",
+    "Fix bugs found by QC and the community",
+    "Estimate and sequence work with the product owner"
+  ],
+  "requirements": [
+    "Portfolio of full-stack products built end to end",
+    "Design eye; Figma or similar",
+    "TypeScript, React or similar, Node.js or similar",
+    "Running the whole delivery pipeline: repo, CI/CD, hosting, releases",
+    "Willing to learn WebHID and work with firmware engineers",
+    "Uses AI coding tools (Claude Code, Cursor, Copilot or similar) daily",
+    "Pragmatic and self-directed; sole developer on Terminal",
+    "Fluent English"
+  ],
+  "nice_to_have": [],
+  "benefits": [],
+  "visa_sponsorship": null,
+  "apply_url": null,
+  "apply_email": null,
+  "deadline": null,
+  "start_date": null,
+  "contact": null
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Cloud Engineer",
+  "company": "EIFO",
+  "language": "da",
+  "seniority": null,
+  "locations": [],
+  "work_mode": null,
+  "remote_restrictions": null,
+  "employment_type": null,
+  "contract_duration": null,
+  "compensation": null,
+  "min_years_experience": null,
+  "responsibilities": [
+    "Være medejer på Azure-platformlaget, også løsninger bygget af eksterne konsulenter",
+    "Sætte retning for den eksterne konsulents leverancer",
+    "Udvikle subscription- og landing zone-struktur, Azure Policy, genanvendelige IaC-moduler og pipeline-templates",
+    "Samle logning, alerting og dashboards og planlægge overgangen til OpenTelemetry",
+    "Drive API-gatewayen i Azure API Management og på sigt en fælles beskedbroker",
+    "Hæve sikkerhedsniveauet, herunder fund fra Microsoft Defender for Cloud og adgangsstyring",
+    "Automatisere manuelt driftsarbejde"
+  ],
+  "requirements": [
+    "Microsoft Azure",
+    "Infrastructure as Code, fx Terraform eller Bicep",
+    "CI/CD-pipelines, gerne Azure DevOps eller GitHub Actions",
+    "Microsoft Entra ID, herunder managed identities og grupper",
+    "Kan videreudvikle løsninger andre har bygget og stille krav til eksterne leverandører",
+    "Struktureret og tager ejerskab",
+    "Kommunikerer klart med udviklere, drift, sikkerhed og eksterne konsulenter"
+  ],
+  "nice_to_have": [
+    "Hybride miljøer med cloud og eget datacenter",
+    "Landing zones, Azure Policy og RBAC i større Azure-opsætninger",
+    "IaC-moduler til genbrug og selvbetjening",
+    "Log Analytics, KQL, Azure Monitor, alert rules og dashboards",
+    "Azure-netværk: private endpoints, DNS og peering",
+    "Microsoft Defender for Cloud og prioritering af sikkerhedsfund",
+    "Azure API Management samt Service Bus, RabbitMQ eller tilsvarende",
+    "OpenTelemetry, Grafana eller Kubernetes i drift"
+  ],
+  "benefits": [
+    "Fleksibilitet"
+  ],
+  "visa_sponsorship": null,
+  "apply_url": null,
+  "apply_email": null,
+  "deadline": "2026-12-04",
+  "start_date": "hurtigst muligt",
+  "contact": {
+    "name": "Jan Børresen",
+    "email": "jcb@eifo.dk",
+    "phone": "+45 40 26 24 28"
+  }
+}

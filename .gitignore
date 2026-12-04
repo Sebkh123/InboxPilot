@@ -4,3 +4,6 @@
 venv/
 __pycache__/
 *.pyc
+.env
+evals/out/
+knowledge/
