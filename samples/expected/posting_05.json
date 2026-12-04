@@ -1,0 +1,48 @@
+{
+  "title": "Data Engineer",
+  "company": "ATP",
+  "language": "da",
+  "seniority": null,
+  "locations": [],
+  "work_mode": null,
+  "remote_restrictions": null,
+  "employment_type": null,
+  "contract_duration": null,
+  "compensation": null,
+  "min_years_experience": null,
+  "responsibilities": [
+    "Designe, udvikle og vedligeholde robuste og skalerbare datapipelines og dataløsninger",
+    "Dataintegration, datamodellering og transformation på tværs af kildesystemer",
+    "Udvikle løsninger med SQL og Python",
+    "Automatisere udvikling, test og deployment gennem CI/CD og DevOps",
+    "Bygge datakvalitet, sporbarhed og driftssikkerhed ind fra starten",
+    "Sætte retningen for den fælles dataplatform, arkitektur og tekniske standarder",
+    "Samarbejde med analytikere, udviklere og forretningen om databehov"
+  ],
+  "requirements": [
+    "SQL",
+    "Udvikling af datapipelines, dataintegration og datatransformation",
+    "Software engineering, versionsstyring, test og CI/CD",
+    "Moderne dataplatforme, cloud og dataarkitektur",
+    "Datakvalitet, performance og vedligeholdelse",
+    "Struktureret og tager ansvar"
+  ],
+  "nice_to_have": [
+    "Python",
+    "dbt",
+    "Coder",
+    "Azure eller Azure DevOps",
+    "AI-understøttet og agentisk softwareudvikling"
+  ],
+  "benefits": [],
+  "visa_sponsorship": null,
+  "apply_url": null,
+  "apply_email": null,
+  "deadline": "2026-12-16",
+  "start_date": null,
+  "contact": {
+    "name": "Sofie Lund Larsen",
+    "email": "sll@employer.example",
+    "phone": "1234 5678"
+  }
+}

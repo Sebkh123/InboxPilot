@@ -1,0 +1,53 @@
+{
+  "title": "Software Engineer",
+  "company": "Flatpay",
+  "language": "en",
+  "seniority": "mid",
+  "locations": [
+    "Copenhagen"
+  ],
+  "work_mode": "onsite",
+  "remote_restrictions": null,
+  "employment_type": null,
+  "contract_duration": null,
+  "compensation": null,
+  "min_years_experience": 3,
+  "responsibilities": [
+    "Design and build scalable systems for transaction, settlement and payout processing",
+    "Own features from design through deployment and maintenance",
+    "Build APIs, services, event-driven pipelines and data models for payment data",
+    "Integrate with payment providers: webhooks, settlement files, reports",
+    "Improve reliability, observability, performance and security, with focus on accuracy and idempotency",
+    "Help shape how the team works with AI tooling",
+    "Partner with engineers, product managers and stakeholders",
+    "Contribute to engineering standards and best practices"
+  ],
+  "requirements": [
+    "Building and operating backend services, ideally distributed or event-driven",
+    "Building APIs and integrating with internal or third-party systems",
+    "Curious about AI coding tools and open to using them daily",
+    "Comfortable with ambiguity and eager to learn a new domain",
+    "Communication and collaboration skills"
+  ],
+  "nice_to_have": [
+    "Payments, settlements, reconciliation or financial data platforms",
+    "Java, Spring Boot",
+    "MySQL, PostgreSQL / TimescaleDB",
+    "REST APIs, webhooks, event-driven architecture (RabbitMQ, AWS SQS, EventBridge)",
+    "Domain Driven Design",
+    "Docker, AWS (ECS, Lambda, S3)",
+    "GitHub Actions, CI/CD, observability (New Relic)",
+    "AI coding agents (Claude Code and similar)"
+  ],
+  "benefits": [
+    "Free slush ice",
+    "On-site gym",
+    "Gamer room"
+  ],
+  "visa_sponsorship": null,
+  "apply_url": null,
+  "apply_email": null,
+  "deadline": null,
+  "start_date": null,
+  "contact": null
+}
