@@ -76,11 +76,16 @@ def main() -> None:
         m = results[(c["posting"], c["text"])]
         if m.coverage is not match.Coverage.NOT_COVERED:
             neg_fail.append((c, m))
+    two_part = [c for c in positives if c.get("expected") == "partly"]
+    over_claim = []
     for c in positives:
         m = results[(c["posting"], c["text"])]
         if m.coverage is match.Coverage.NOT_COVERED:
             pos_miss.append((c, m))
-        elif not any(is_relevant(_Chunk(q), c) for q in m.evidence):
+            continue
+        if c in two_part and m.coverage is match.Coverage.COVERED:
+            over_claim.append((c, m))
+        if not any(is_relevant(_Chunk(q), c) for q in m.evidence):
             off_target.append((c, m))
 
     all_matches = list(results.values())
@@ -106,6 +111,11 @@ def main() -> None:
           f"({sum(results[(c['posting'], c['text'])].coverage is match.Coverage.COVERED for c in positives)} covered)")
     for c, m in pos_miss:
         print(f"  MISSED: {c['text']}\n    {m.reason}")
+    tp_ok = sum(1 for c in two_part
+                if results[(c["posting"], c["text"])].coverage is match.Coverage.PARTLY)
+    print(f"  two-part lines, only some parts shown (right answer partly): {tp_ok}/{len(two_part)}")
+    for c, m in over_claim:
+        print(f"  OVER-CLAIMED covered: {c['text']}\n    {m.reason}")
     print(f"  evidence on target (quote from a labelled chunk): {pos_found - len(off_target)}/{pos_found}")
     for c, m in off_target:
         print(f"  off target: {c['text']}  <- {', '.join(sorted({q.source for q in m.evidence}))}")
@@ -119,7 +129,8 @@ def main() -> None:
         "judge_model": match.JUDGE_MODEL, "top_k": match.TOP_K,
         "negatives": {"n": len(negatives), "correct": len(negatives) - len(neg_fail),
                       "holdout_n": len(hold), "holdout_correct": hold_ok if hold else 0},
-        "positives": {"n": len(positives), "found": pos_found, "on_target": pos_found - len(off_target)},
+        "positives": {"n": len(positives), "found": pos_found, "on_target": pos_found - len(off_target),
+                      "two_part_n": len(two_part), "two_part_partly": tp_ok},
         "guardrail": {"verified": kept, "dropped": dropped, "downgraded": downgraded},
         "lines": [{"posting": pid, "requirement": m.requirement, "coverage": m.coverage.value,
                    "reason": m.reason, "evidence": [q.__dict__ for q in m.evidence],

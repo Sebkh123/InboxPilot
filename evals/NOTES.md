@@ -216,9 +216,33 @@ learning" item with nothing built is not_covered.
   arguably shown ("pragmatic and self-directed; sole developer", "payments,
   settlements…"). Same labelling question as open question 1.
 
-## Open questions
+## Labelling rules
 
-1. Lines with two asks ("Kan videreudvikle løsninger andre har bygget **og**
-   stille krav til eksterne leverandører"): should a chunk that answers either
-   half count as relevant? Currently only the first half is labelled. After
-   translation, a product-owner experience chunk ranks 1st for the second half.
+**Multi-part lines.** A line with several required parts, joined by "and" /
+"og" / ";" ("Kan videreudvikle løsninger andre har bygget **og** stille krav
+til eksterne leverandører"):
+- Retrieval: a chunk with evidence for any part counts as relevant.
+- Judge: all parts shown = covered; some parts shown = **partly**; none =
+  not_covered. Such lines are labelled `expected: partly` when the knowledge
+  base shows only some parts, and the match eval scores them exactly: covered
+  there is an over-claim.
+- Alternatives ("or" / "eller", "fx", "ideally") are not parts: one
+  alternative shown is enough for covered.
+
+(Was open question 1. Decided 2026-12-09.)
+
+**2026-12-09, after labelling multi-part lines.** 11 lines marked `expected:
+partly` (one former gap line, ten lines with evidence). Re-scored the
+existing judge run, with no new judge calls:
+
+| | Result |
+|---|---|
+| Gap lines | 20/20 (holdout 5/5) |
+| Lines with evidence found | 34/35 |
+| Multi-part lines judged exactly partly | 10/11, none over-claimed as covered |
+| Invented quotes | 0 |
+
+Most of the remaining "errors" before this were multi-part lines where the
+judge's partly was the right answer. The one miss ("Azure-netværk: private
+endpoints, DNS og peering") flips between partly and not_covered across
+runs.
