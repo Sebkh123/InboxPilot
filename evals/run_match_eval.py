@@ -32,15 +32,35 @@ from evals.run_retrieval_eval import is_relevant, load_cases
 OUT = Path("evals/out")
 CACHE_FILE = OUT / "judge_cache.json"
 
+# $ per million tokens (input, output), Claude API list prices. Haiku's price is for
+# prompts up to 100K tokens; one judge call here is about 10K.
+PRICES = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),
+}
 
-def cached_judge(cache: dict, fresh: bool):
+
+def cached_judge(cache: dict, fresh: bool, usage: list):
+    """Judge with a cache keyed by model + prompt. Each entry keeps the token usage of
+    the call that produced it, so a cached re-run still reports what a full run costs."""
     def judge_fn(message: str) -> list[dict]:
         key = hashlib.sha256(
             f"{match.JUDGE_MODEL}\n{match.JUDGE_SYSTEM}\n{message}".encode()).hexdigest()[:16]
-        if fresh or key not in cache:
-            cache[key] = match.judge(message)
-        return cache[key]
+        if fresh or key not in cache or isinstance(cache[key], list):  # list: old entry, no usage
+            log = []
+            cache[key] = {"judgements": match.judge(message, log), "usage": log[0]}
+        usage.append(cache[key]["usage"])
+        return cache[key]["judgements"]
     return judge_fn
+
+
+def run_cost(usage: list[dict]) -> tuple[int, int, float | None]:
+    tokens_in = sum(u["input"] for u in usage)
+    tokens_out = sum(u["output"] for u in usage)
+    price = PRICES.get(match.JUDGE_MODEL)
+    cost = None if price is None else (tokens_in * price[0] + tokens_out * price[1]) / 1e6
+    return tokens_in, tokens_out, cost
 
 
 class _Chunk:  # adapter so is_relevant() can check a quote's source chunk
@@ -52,11 +72,16 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("--fresh", action="store_true", help="call the judge again (costs money)")
+    parser.add_argument("--model", help=f"judge model for this run (default: JUDGE_MODEL from .env, "
+                                        f"now {match.JUDGE_MODEL})")
     args = parser.parse_args()
+    if args.model:
+        match.JUDGE_MODEL = args.model
 
     cases, postings = load_cases()
     cache = {} if not CACHE_FILE.exists() else json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-    judge_fn = cached_judge(cache, args.fresh)
+    usage: list[dict] = []
+    judge_fn = cached_judge(cache, args.fresh, usage)
 
     results = {}
     for pid in sorted({c["posting"] for c in cases}):
@@ -124,6 +149,10 @@ def main() -> None:
     for m in all_matches:
         for n in m.guardrail:
             print(f"  {n}  [{m.requirement[:50]}]")
+    tokens_in, tokens_out, cost = run_cost(usage)
+    cost_text = "unknown price" if cost is None else f"${cost:.3f}"
+    print(f"\nCOST of a full run: {tokens_in} in / {tokens_out} out tokens = {cost_text} "
+          f"({len(usage)} judge calls; translation not included)")
 
     report = {
         "judge_model": match.JUDGE_MODEL, "top_k": match.TOP_K,
@@ -132,6 +161,7 @@ def main() -> None:
         "positives": {"n": len(positives), "found": pos_found, "on_target": pos_found - len(off_target),
                       "two_part_n": len(two_part), "two_part_partly": tp_ok},
         "guardrail": {"verified": kept, "dropped": dropped, "downgraded": downgraded},
+        "cost": {"input_tokens": tokens_in, "output_tokens": tokens_out, "usd": cost},
         "lines": [{"posting": pid, "requirement": m.requirement, "coverage": m.coverage.value,
                    "reason": m.reason, "evidence": [q.__dict__ for q in m.evidence],
                    "guardrail": m.guardrail} for (pid, _), m in results.items()],

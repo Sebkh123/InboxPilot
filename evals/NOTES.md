@@ -216,6 +216,22 @@ learning" item with nothing built is not_covered.
   arguably shown ("pragmatic and self-directed; sole developer", "payments,
   settlements…"). Same labelling question as open question 1.
 
+**2026-12-09, judge model comparison.** Same prompt and cases; `--model`.
+
+| Model | Gap lines | Found | Multi-part exactly partly | Cost/run |
+|---|---|---|---|---|
+| Haiku 5.5, run 1 / run 2 | 19/20 / 19/20 | 34/35 / 34/35 | 9/11 / 10/11 | $0.028 / $0.027 |
+| Sonnet 5.5 | 18/20 | 31/35 | 7/11 | $0.285 |
+| Opus 5.5 (reference) | 20/20 | 34/35 | 10/11 | ≈ $0.66 |
+
+- Haiku is the default judge (`JUDGE_MODEL` in .env). Evals run on Haiku;
+  Opus only as an occasional reference.
+- Haiku's consistent miss: "Payments, settlements…" judged partly from a
+  passing mention of payment endpoints. Sonnet was stricter on lines with
+  evidence and missed four (including Domain Driven Design).
+- Haiku has no server-side refusal fallback, so `fallbacks` is only sent to
+  Opus and Sonnet.
+
 ## Labelling rules
 
 **Multi-part lines.** A line with several required parts, joined by "and" /
