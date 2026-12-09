@@ -173,6 +173,28 @@ first relevant chunk.
   app on overall similarity. Exact-term matching (hybrid search) is the v2
   candidate.
 
+**2026-12-09, match eval (`run_match_eval.py`), judge claude-opus-5-5,
+top-5 chunks, 9 postings / 87 lines, one judge call per posting.**
+
+| | Result |
+|---|---|
+| Negatives (gap lines, right answer not_covered) | 12/16 |
+| Positives covered or partly | 31/31 (18 covered) |
+| Positive evidence from a labelled chunk | 29/31 |
+| Quotes verified / invented quotes dropped | 115 / 0 |
+
+- No fabrication: every quote was found verbatim in the chunk it cited.
+- The 4 negative failures are all **partly**, not covered, and each reason
+  says what is missing. All are a stretch from something adjacent: generic
+  API integration taken as data pipelines, a few payment endpoints taken as
+  financial platforms, feature design taken as visual design, and "currently
+  learning" taken as AI automation. The prompt invites part of this by
+  listing adjacent technology and learning as partly.
+- Off target: the two-ask line (open question 1), and "Python (FastAPI or
+  Django)", which was judged covered from a skills chunk rather than the
+  labelled project chunk (the retrieval issue above).
+- Cost: about 80k input / 17k output tokens for the full run.
+
 ## Open questions
 
 1. Lines with two asks ("Kan videreudvikle løsninger andre har bygget **og**

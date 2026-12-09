@@ -1,0 +1,127 @@
+"""Score the matcher (app/match.py): right coverage, real evidence, nothing invented.
+
+Usage (from the project root; database running and ingested):
+    venv\\Scripts\\python -m evals.run_match_eval            # uses cached judge output
+    venv\\Scripts\\python -m evals.run_match_eval --fresh    # new judge calls (costs money)
+
+Cases come from evals/private/retrieval_cases.json:
+- gap cases are NEGATIVES: the knowledge base has no evidence, so the right
+  answer is not_covered. Anything else means the system claimed experience
+  the candidate does not have: the failure that matters most.
+- labelled cases are POSITIVES: evidence exists, so covered or partly is right.
+  Evidence counts as on target when at least one quote comes from a chunk the
+  case labels as relevant.
+
+The whole posting is judged (one call per posting, as in production); only the
+lines that are cases are scored. Judge output is cached in evals/out/ keyed by
+the exact prompt, so re-scoring is free and repeatable; --fresh calls the API
+again, which shows how much the verdicts vary between runs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+from app import match
+from evals.run_retrieval_eval import is_relevant, load_cases
+
+OUT = Path("evals/out")
+CACHE_FILE = OUT / "judge_cache.json"
+
+
+def cached_judge(cache: dict, fresh: bool):
+    def judge_fn(message: str) -> list[dict]:
+        key = hashlib.sha256(
+            f"{match.JUDGE_MODEL}\n{match.JUDGE_SYSTEM}\n{message}".encode()).hexdigest()[:16]
+        if fresh or key not in cache:
+            cache[key] = match.judge(message)
+        return cache[key]
+    return judge_fn
+
+
+class _Chunk:  # adapter so is_relevant() can check a quote's source chunk
+    def __init__(self, quote):
+        self.source, self.section = quote.source, quote.section
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fresh", action="store_true", help="call the judge again (costs money)")
+    args = parser.parse_args()
+
+    cases, postings = load_cases()
+    cache = {} if not CACHE_FILE.exists() else json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+    judge_fn = cached_judge(cache, args.fresh)
+
+    results = {}
+    for pid in sorted({c["posting"] for c in cases}):
+        print(f"posting {pid}...", file=sys.stderr)
+        posting = postings[pid]
+        lines = match.posting_lines(posting)
+        for m, (kind, text) in zip(match.match_lines(lines, posting.get("language"), judge_fn=judge_fn), lines):
+            results[(pid, text)] = m
+    OUT.mkdir(parents=True, exist_ok=True)
+    CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    negatives = [c for c in cases if c.get("gap")]
+    positives = [c for c in cases if not c.get("gap")]
+    neg_fail, pos_miss, off_target = [], [], []
+
+    for c in negatives:
+        m = results[(c["posting"], c["text"])]
+        if m.coverage is not match.Coverage.NOT_COVERED:
+            neg_fail.append((c, m))
+    for c in positives:
+        m = results[(c["posting"], c["text"])]
+        if m.coverage is match.Coverage.NOT_COVERED:
+            pos_miss.append((c, m))
+        elif not any(is_relevant(_Chunk(q), c) for q in m.evidence):
+            off_target.append((c, m))
+
+    all_matches = list(results.values())
+    dropped = sum(n.startswith("dropped quote") for m in all_matches for n in m.guardrail)
+    downgraded = sum(n.startswith("downgraded") for m in all_matches for n in m.guardrail)
+    kept = sum(len(m.evidence) for m in all_matches)
+    pos_found = len(positives) - len(pos_miss)
+
+    print(f"\njudge {match.JUDGE_MODEL}, top-{match.TOP_K} chunks, {len(all_matches)} lines judged "
+          f"in {len({c['posting'] for c in cases})} postings")
+    print(f"\nNEGATIVES (no evidence exists): {len(negatives) - len(neg_fail)}/{len(negatives)} "
+          f"correctly not_covered")
+    for c, m in neg_fail:
+        print(f"  CLAIMED {m.coverage.value}: {c['text']}\n    {m.reason}")
+        for q in m.evidence:
+            print(f"    \"{q.text}\" ({q.source})")
+    print(f"\nPOSITIVES (evidence exists): {pos_found}/{len(positives)} covered or partly "
+          f"({sum(results[(c['posting'], c['text'])].coverage is match.Coverage.COVERED for c in positives)} covered)")
+    for c, m in pos_miss:
+        print(f"  MISSED: {c['text']}\n    {m.reason}")
+    print(f"  evidence on target (quote from a labelled chunk): {pos_found - len(off_target)}/{pos_found}")
+    for c, m in off_target:
+        print(f"  off target: {c['text']}  <- {', '.join(sorted({q.source for q in m.evidence}))}")
+    print(f"\nGUARDRAIL over all {len(all_matches)} lines: {kept} quotes verified, "
+          f"{dropped} invented quotes dropped, {downgraded} verdicts downgraded")
+    for m in all_matches:
+        for n in m.guardrail:
+            print(f"  {n}  [{m.requirement[:50]}]")
+
+    report = {
+        "judge_model": match.JUDGE_MODEL, "top_k": match.TOP_K,
+        "negatives": {"n": len(negatives), "correct": len(negatives) - len(neg_fail)},
+        "positives": {"n": len(positives), "found": pos_found, "on_target": pos_found - len(off_target)},
+        "guardrail": {"verified": kept, "dropped": dropped, "downgraded": downgraded},
+        "lines": [{"posting": pid, "requirement": m.requirement, "coverage": m.coverage.value,
+                   "reason": m.reason, "evidence": [q.__dict__ for q in m.evidence],
+                   "guardrail": m.guardrail} for (pid, _), m in results.items()],
+    }
+    (OUT / "match_eval.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nfull results: {OUT / 'match_eval.json'}")
+
+
+if __name__ == "__main__":
+    main()

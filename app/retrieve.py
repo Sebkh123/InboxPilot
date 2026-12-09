@@ -106,6 +106,7 @@ def search(conn: psycopg.Connection, query_embedding, k: int = 5,
 def find_evidence(requirements: list[str], language: str | None, k: int = 5,
                   ownership: set[str] | None = None) -> list[Evidence]:
     """Search the knowledge base for each requirement of one posting."""
+    load_dotenv()  # database_url() needs .env even when nothing is translated
     queries = requirements if language in (None, "en") else translate_to_english(requirements)
     embeddings = embed_queries(queries)
     with psycopg.connect(database_url()) as conn:
