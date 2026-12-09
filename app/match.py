@@ -42,9 +42,19 @@ the same broad field, or a technology mentioned in passing do not count.
 coverage:
 - covered: a chunk shows the candidate did this, or a direct equivalent (Azure AD is Entra ID; PostgreSQL
   meets "SQL").
-- partly: real but incomplete evidence: only part of a multi-part requirement, an adjacent technology,
-  only coursework or "currently learning", or only work done by teammates (ownership: team).
-- not_covered: no chunk shows it. This is a normal, useful answer: it tells the candidate what not to claim.
+- partly: a chunk shows the candidate doing the core of what is asked, but not all of it: one part of a
+  multi-part requirement, a smaller scale, or only work done by teammates (ownership: team).
+- not_covered: no chunk shows the core of it. This is a normal, useful answer: it tells the candidate what
+  not to claim. These are not_covered, not partly:
+  - a different technology or field that is merely nearby (writing SQL queries for "data warehouse
+    modelling"; a web app for "native iOS development"; unit tests for "performance engineering");
+  - a general trait offered for a specific ask ("motivated and curious" for a named technology,
+    "good team player" for leading a team);
+  - a course name or grade without described work, or a "currently learning" item with nothing built.
+    Judge by what the chunk shows was done, not by its heading: a "currently learning" item that names
+    concrete work (a project, code that was written) counts as that work.
+Ask yourself: could the candidate truthfully say "I have done this" in an interview, pointing at the quote?
+If not even in part, it is not_covered.
 
 ownership on a chunk: own = the candidate did it; mixed = shared work they contributed to; team = done by
 teammates, so it can make a requirement partly covered at most.

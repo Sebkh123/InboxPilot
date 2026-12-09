@@ -93,8 +93,13 @@ def main() -> None:
           f"in {len({c['posting'] for c in cases})} postings")
     print(f"\nNEGATIVES (no evidence exists): {len(negatives) - len(neg_fail)}/{len(negatives)} "
           f"correctly not_covered")
+    hold = [c for c in negatives if c.get("holdout")]
+    if hold:
+        hold_ok = sum(1 for c in hold if all(c is not f for f, _ in neg_fail))
+        print(f"  of which holdout (prompt not tuned on these): {hold_ok}/{len(hold)}")
     for c, m in neg_fail:
-        print(f"  CLAIMED {m.coverage.value}: {c['text']}\n    {m.reason}")
+        tag = " (holdout)" if c.get("holdout") else ""
+        print(f"  CLAIMED {m.coverage.value}{tag}: {c['text']}\n    {m.reason}")
         for q in m.evidence:
             print(f"    \"{q.text}\" ({q.source})")
     print(f"\nPOSITIVES (evidence exists): {pos_found}/{len(positives)} covered or partly "
@@ -112,7 +117,8 @@ def main() -> None:
 
     report = {
         "judge_model": match.JUDGE_MODEL, "top_k": match.TOP_K,
-        "negatives": {"n": len(negatives), "correct": len(negatives) - len(neg_fail)},
+        "negatives": {"n": len(negatives), "correct": len(negatives) - len(neg_fail),
+                      "holdout_n": len(hold), "holdout_correct": hold_ok if hold else 0},
         "positives": {"n": len(positives), "found": pos_found, "on_target": pos_found - len(off_target)},
         "guardrail": {"verified": kept, "dropped": dropped, "downgraded": downgraded},
         "lines": [{"posting": pid, "requirement": m.requirement, "coverage": m.coverage.value,

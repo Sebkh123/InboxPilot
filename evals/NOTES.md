@@ -195,6 +195,27 @@ top-5 chunks, 9 postings / 87 lines, one judge call per posting.**
   labelled project chunk (the retrieval issue above).
 - Cost: about 80k input / 17k output tokens for the full run.
 
+**2026-12-09, tighter "partly" rule.** Added 8 holdout cases (6 gap lines, 2
+lines with evidence) that the prompt was not tuned on. Prompt examples are
+deliberately not taken from eval lines. Rule: partly needs the core of the
+ask; a nearby technology, a general trait, a course name or a "currently
+learning" item with nothing built is not_covered.
+
+| Prompt | Gap lines | Holdout gap lines | Lines with evidence found | Invented quotes |
+|---|---|---|---|---|
+| old | 14/22 | 2/6 | 33/33 | 0 |
+| tighter, learning = not_covered | 19/22 | 5/6 | 30/33 | 0 (1 miscited, dropped) |
+| tighter, learning with built work counts | 18/22 | 5/6 | 33/33 | 0 |
+| same, second fresh run | 19/22 | 4/6 | 32/33 | 0 |
+
+- The blunt learning rule cost 3 true positives: a "currently learning" item
+  that names the project built is real evidence. Narrowed accordingly.
+- Run-to-run noise is about ±1 per group: borderline lines flip. Don't read
+  a one-line change as a prompt effect.
+- Remaining gap-line failures are mostly multi-part lines where one part is
+  arguably shown ("pragmatic and self-directed; sole developer", "payments,
+  settlements…"). Same labelling question as open question 1.
+
 ## Open questions
 
 1. Lines with two asks ("Kan videreudvikle løsninger andre har bygget **og**
