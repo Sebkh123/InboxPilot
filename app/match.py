@@ -24,13 +24,12 @@ from enum import Enum
 
 from dotenv import load_dotenv
 
-from app.retrieve import Hit, _client, find_evidence
+from app.llm import structured
+from app.retrieve import Hit, find_evidence
 
 load_dotenv()
 # Set JUDGE_MODEL in .env. evals/run_match_eval.py --model overrides it for comparison runs.
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
-# Models that accept the server-side refusal fallback (Haiku has none).
-FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5"}
 TOP_K = 5
 
 
@@ -166,29 +165,8 @@ def _judge_input(lines: list[tuple[str, str]], evidence) -> tuple[str, dict[str,
 
 def judge(message: str, usage_log: list | None = None) -> list[dict]:
     """One judge call. Returns the raw judgement dicts; appends token usage to usage_log."""
-    extra = {}
-    if JUDGE_MODEL in FALLBACK_MODELS:
-        # If the model declines on a safety classifier, the API re-runs the
-        # request on a fallback model inside the same call.
-        extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
-    response = _client().beta.messages.create(
-        model=JUDGE_MODEL,
-        max_tokens=16000,  # thinking counts toward this
-        system=JUDGE_SYSTEM,
-        messages=[{"role": "user", "content": message}],
-        output_config={"format": {"type": "json_schema", "schema": JUDGE_SCHEMA}},
-        **extra,
-    )
-    if response.stop_reason in ("max_tokens", "refusal"):
-        raise RuntimeError(f"Judge stopped early: {response.stop_reason}")
-    usage = response.usage
-    print(f"  judge: {usage.input_tokens} in / {usage.output_tokens} out tokens ({response.model})",
-          file=sys.stderr)
-    if usage_log is not None:
-        usage_log.append({"model": response.model, "input": usage.input_tokens,
-                          "output": usage.output_tokens})
-    text = next(b.text for b in response.content if b.type == "text")
-    return json.loads(text)["judgements"]
+    return structured(JUDGE_MODEL, JUDGE_SYSTEM, message, JUDGE_SCHEMA, "judge",
+                      usage_log)["judgements"]
 
 
 def apply_guardrail(raw: dict, chunks: dict[str, Hit]) -> tuple[Coverage, list[Quote], list[str]]:

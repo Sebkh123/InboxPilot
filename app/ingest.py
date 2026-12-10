@@ -30,7 +30,7 @@ from pgvector.psycopg import register_vector
 from tokenizers import Tokenizer
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "knowledge"
-SKIP_FILES = {"README.md"}  # index and open issues, not evidence
+SKIP_FILES = {"README.md", "style.md"}  # index and writing style: not evidence
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"  # local, 384 dimensions
 OWNERSHIP_VALUES = {"own", "mixed", "team"}
 

@@ -249,7 +249,10 @@ til eksterne leverandører"):
 
 **2026-12-09, after labelling multi-part lines.** 11 lines marked `expected:
 partly` (one former gap line, ten lines with evidence). Re-scored the
-existing judge run, with no new judge calls:
+existing judge run. (Correction 2026-12-10: the Danish posting 02 was
+re-translated on every run, which changed its judge prompt and missed the
+cache, so it got a fresh judge call each time. Translations are now cached in
+the eval too, and a re-run makes no API calls.)
 
 | | Result |
 |---|---|

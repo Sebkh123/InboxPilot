@@ -26,11 +26,12 @@ import json
 import sys
 from pathlib import Path
 
-from app import match
+from app import match, retrieve
 from evals.run_retrieval_eval import is_relevant, load_cases
 
 OUT = Path("evals/out")
 CACHE_FILE = OUT / "judge_cache.json"
+TRANSLATIONS_FILE = OUT / "match_translations.json"
 
 # $ per million tokens (input, output), Claude API list prices. Haiku's price is for
 # prompts up to 100K tokens; one judge call here is about 10K.
@@ -53,6 +54,22 @@ def cached_judge(cache: dict, fresh: bool, usage: list):
         usage.append(cache[key]["usage"])
         return cache[key]["judgements"]
     return judge_fn
+
+
+def cache_translations(path: Path, fresh: bool) -> dict:
+    """Make retrieval's translation step repeatable: the same Danish lines get the same
+    English every run. Without this, translation wording varies a little between runs,
+    the judge prompt changes with it, and the judge cache misses."""
+    cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    translate = retrieve.translate_to_english
+
+    def cached(lines: list[str]) -> list[str]:
+        key = hashlib.sha256(json.dumps([retrieve.TRANSLATE_MODEL, lines]).encode()).hexdigest()[:16]
+        if fresh or key not in cache:
+            cache[key] = translate(lines)
+        return cache[key]
+    retrieve.translate_to_english = cached  # find_evidence looks it up at call time
+    return cache
 
 
 def run_cost(usage: list[dict]) -> tuple[int, int, float | None]:
@@ -81,6 +98,7 @@ def main() -> None:
     cases, postings = load_cases()
     cache = {} if not CACHE_FILE.exists() else json.loads(CACHE_FILE.read_text(encoding="utf-8"))
     usage: list[dict] = []
+    translations = cache_translations(TRANSLATIONS_FILE, args.fresh)
     judge_fn = cached_judge(cache, args.fresh, usage)
 
     results = {}
@@ -92,6 +110,7 @@ def main() -> None:
             results[(pid, text)] = m
     OUT.mkdir(parents=True, exist_ok=True)
     CACHE_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    TRANSLATIONS_FILE.write_text(json.dumps(translations, ensure_ascii=False, indent=2), encoding="utf-8")
 
     negatives = [c for c in cases if c.get("gap")]
     positives = [c for c in cases if not c.get("gap")]
